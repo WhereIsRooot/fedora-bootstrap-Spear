@@ -7,28 +7,55 @@
 #  \___/ \___/|_| \_\\___/|____/ \___/|_| \_\\___/|____/ 
 #
 #  Label   : Ouroboros
-#  Repo    : https://github.com
-#  License : MIT
+#  Repo    : https://github.com/WhereIsRooot/fedora-bootstrap-Spear
+#  License : GPLv3(yea, fuck AI)
 # =====================================================================
 echo "MADE BY OUROBOROS A.K.A. WHEREISROOOT?"
 
+#(Install script line)
+#1.Distrohoping
+#2.FINGER PRINT
+#3.Is Gnome installed?
+#4.REPOS
+#5.FLATPAK
+#6.PKGs
+#7.OS settings
+#8.Gnome-Settings
+#8.APPEARANCE
+#10.APP MENU CLEANUP & custom icons
+#11.Apply & Reboot
 
-# GEO-BLOCKS
-read -p "Is Cisco geo-blocked in your country? (y/n): " geo
-if [[ "$geo" == [Yy] ]]; then
-    echo "Welcome, comrade XD"
-    sudo dnf config-manager setopt fedora-cisco-openh264.enabled=0
-else
-    echo "All clear, moving on..."
-fi
+#Distrohoping
+distro=$(. /etc/os-release && echo "$PRETTY_NAME")
 
-read -p "Down to use your fingerprint? (y/n):" finger
-if [[ "$finger" ==  [Yy] ]]; then 
+if [[ "$distro" == *Fedora* ]]; then
+echo "Distro detected: $distro" 
+
+# FINGERPRINT
+fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
+if [[ "$fingerprint" == *Bus* ]]; then
+  echo "Oh, you have a fingerprint reader!"
+  read -r -p "Do you want to use your fingerprint? (y/n): " answer
+if [[ "$answer" == [Yy] || "$answer" == [Yy][Ee][Ss] ]]; then
     fprintd-enroll
 else
-    echo "Fair enough, skip."
+  echo "Fair enough, skipping."
 fi
-# REPOS
+else
+  echo "Sorry, you do not have a fingerprint reader :("
+fi
+
+# Is GNOME installed?
+if command -v gnome-shell >/dev/null 2>&1; then
+  gnomeVER=$(gnome-shell --version | awk '{print $3}')
+  echo "GNOME version: $gnomeVER"
+  echo "GNOME already installed"
+else
+  echo "GNOME not found; installing Fedora Workstation environment..."
+  sudo dnf install @workstation-product-environment -y
+fi
+
+#REPOS
 echo "Adding RPM Fusion (free) repo..."
 sudo dnf install https://download1.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm -y
 echo "Adding RPM Fusion (non-free) repo..."
@@ -37,11 +64,29 @@ sudo dnf upgrade --refresh -y
 echo "Tweaking DNF config..."
 sudo dnf config-manager setopt max_parallel_downloads=10 fastestmirror=True defaultyes=True
 
-
 # PACKAGES
 echo "Installing core packages..."
 sudo dnf install -C telegram-desktop strace nmap dig podman-compose vim wayland-devel wayland-protocols-devel libxkbcommon-devel pixman-devel -y
 sudo dnf install -C mesa-libGL-devel glslang wayland-utils git git-lfs gdb valgrind cmake -y 
+sudo dnf install prusa-slicer CuraEngine -y #3D?
+sudo dnf install -C curl ninja-build htop btop gcc make pkgconf -y
+echo "Nuking malcontent..."
+sudo dnf remove malcontent-control -y
+echo "Installing VSCodium..."
+sudo tee -a /etc/yum.repos.d/vscodium.repo << 'EOF'
+[gitlab.com_paulcarroty_vscodium_repo]
+name=gitlab.com_paulcarroty_vscodium_repo
+baseurl=https://paulcarroty.gitlab.io/vscodium-deb-rpm-repo/rpms/
+enabled=1
+gpgcheck=1
+repo_gpgcheck=1
+gpgkey=https://gitlab.com/paulcarroty/vscodium-deb-rpm-repo/raw/master/pub.gpg
+metadata_expire=1h
+EOF
+sudo dnf install -C codium -y
+sudo dnf install -C telegram-desktop strace nmap dig podman-compose vim wayland-devel wayland-protocols-devel libxkbcommon-devel pixman-devel -y
+sudo dnf install -C mesa-libGL-devel glslang wayland-utils git git-lfs gdb valgrind cmake -y 
+sudo dnf install prusa-slicer CuraEngine -y #3D?
 sudo dnf install -C curl ninja-build htop btop gcc make pkgconf -y
 echo "Nuking malcontent..."
 sudo dnf remove malcontent-control -y
@@ -58,29 +103,13 @@ metadata_expire=1h
 EOF
 sudo dnf install -C codium -y
 
-
 # FLATPAK
 echo "Setting up Flathub..."
 flatpak remote-add --if-not-exists flathub https://flathub.org
 
-
-# GAMES
-read -p "Wanna play some games? (y/n): " games
-if [[ "$games" == [Yy] ]]; then
-    sudo dnf install -C lutris wine vulkan-loader -y
-    flatpak remote-add --if-not-exists freesmlauncher https://flatpak.freesmlauncher.org/freesmlauncher.flatpakrepo
-    flatpak install -y freesmlauncher org.freesmlauncher.FreesmLauncher
-    mkdir -p ~/Games
-else
-    echo "Fair enough, skipping games."
-fi 
-
-
-# FONTS
-echo "Installing JetBrains Mono fonts..."
-sudo dnf install jetbrains-mono-fonts -y
-
-
+# OS SETTINGS
+echo "Setting hostname to SPEAR..."
+sudo hostnamectl set-hostname spear
 
 # GNOME SETTINGS
 echo "Making GNOME actually usable..."
@@ -93,10 +122,11 @@ sudo dnf remove gnome-tour -y
 gsettings set org.gnome.mutter edge-tiling false
 gsettings set org.gnome.desktop.interface enable-hot-corners false
 gsettings set org.gnome.desktop.interface accent-color 'slate'
-gdbus call --system   --dest org.freedesktop.Accounts   --object-path /org/freedesktop/Accounts/User$(id -u)   --method org.freedesktop.Accounts.User.SetIconFile  "$PWD/avatar.jpg"
-
+gdbus call --system   --dest org.freedesktop.Accounts   --object-path /org/freedesktop/Accounts/User$(id -u)  --method org.freedesktop.Accounts.User.SetIconFile  "$PWD/avatar.jpg"
 
 # APPEARANCE & TERMINAL
+echo "Installing JetBrains Mono fonts..."
+sudo dnf install jetbrains-mono-fonts -y
 echo "Setting wallpaper... we will eat the moon! <3"
 WALLPAPER="$(realpath moon.jpg)"
 gsettings set org.gnome.desktop.background picture-uri "file://$WALLPAPER"
@@ -106,12 +136,11 @@ echo "Applying terminal theme..."
 UUID=$(gsettings get org.gnome.Ptyxis default-profile-uuid | tr -d "'")
 dconf write "/org/gnome/Ptyxis/Profiles/$UUID/palette" "'vscode'"
 
-
 # APP MENU CLEANUP
 echo "Decluttering the app menu..."
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/btop.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/htop.desktop'
-sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Weather.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applicatiions/org.gnome.Weather.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Maps.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Characters.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.fedoraproject.MediaWriter.desktop'
@@ -130,7 +159,7 @@ sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Decibel
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Papers.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.font-viewer.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Loupe.desktop'
-sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-mime-msi.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-mime-msi.desktop'   
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-notepad.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-oleview.desktop'
 sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-regedit.desktop'
@@ -144,18 +173,23 @@ sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Yelp.de
 sudo rm -f /usr/share/applications/wine-winecfg.desktop
 sudo rm -f /usr/share/applications/org.gnome.Papers.desktop
 
-
-# OS SETTINGS
-echo "Setting hostname to SPEAR..."
-sudo hostnamectl set-hostname spear
-
-
 # REBOOT
-read -p "Reboot now? (y/n): " answer
+read -r -p "Reboot now? (y/n): " answer
 if [[ "$answer" == [Yy] ]]; then
     echo "Rebooting..."
     sudo reboot
 else 
     echo "No worries, enjoy your setup!"
     curl ascii.live/rick
+fi
+
+elif [[ "$distro" == *Debian* ]]; then
+echo "Distro detected: $distro"
+#next lvls for Debian install.
+echo "dont support rn"
+
+elif [[ "$distro" == *Arch* ]]; then
+echo "Distro detected: $distro"
+#next lvls for Arch install.
+echo "dont support rn"
 fi
