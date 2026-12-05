@@ -35,7 +35,7 @@ echo "Distro detected: $distro"
 fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
 if [[ "$fingerprint" == *Bus* ]]; then
   echo "Oh, you have a fingerprint reader!"
-  read -r -p "Do you want to use your fingerprint? (y/n): " answer
+  read -r -p "Do you want to use your fingerprint? (y/n): " $answer
 if [[ "$answer" == [Yy]  "$answer" == [Yy][Ee][Ss] ]]; then
     fprintd-enroll
 else
