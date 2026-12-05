@@ -31,19 +31,19 @@ distro=$(. /etc/os-release && echo "$PRETTY_NAME")
 if [[ "$distro" == *Fedora* ]]; then              ##################################         FEDORA (main CYCLE)
 echo "Distro detected: $distro" 
 
-# FINGERPRINT
-fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
-if [[ "$fingerprint" == *Bus* ]]; then
-  echo "Oh, you have a fingerprint reader!"
-  read -r -p "Do you want to use your fingerprint? (y/n): " $answer
-if [[ "$answer" == [Yy]  "$answer" == [Yy][Ee][Ss] ]]; then
-    fprintd-enroll
-else
-  echo "Fair enough, skipping."
-fi
-else
-  echo "Sorry, you do not have a fingerprint reader :("
-fi
+# FINGERPRINT now disabled
+#fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
+#if [[ "$fingerprint" == *Bus* ]]; then
+#  echo "Oh, you have a fingerprint reader!"
+#  read -r -p "Do you want to use your fingerprint? (y/n): " $answer
+#if [[ "$answer" == [Yy]  "$answer" == [Yy][Ee][Ss] ]]; then
+#    fprintd-enroll
+#else
+#  echo "Fair enough, skipping."
+#fi
+#else
+#  echo "Sorry, you do not have a fingerprint reader :("
+#fi
 
 # Is GNOME installed?
 if command -v gnome-shell >/dev/null 2>&1; then
