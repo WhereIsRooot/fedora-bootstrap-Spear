@@ -28,7 +28,7 @@ echo "MADE BY OUROBOROS A.K.A. WHEREISROOOT?"
 #Distrohoping
 distro=$(. /etc/os-release && echo "$PRETTY_NAME")
 
-if [[ "$distro" == *Fedora* ]]; then
+if [[ "$distro" == *Fedora* ]]; then              ##################################         FEDORA (main CYCLE)
 echo "Distro detected: $distro" 
 
 # FINGERPRINT
@@ -36,7 +36,7 @@ fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|
 if [[ "$fingerprint" == *Bus* ]]; then
   echo "Oh, you have a fingerprint reader!"
   read -r -p "Do you want to use your fingerprint? (y/n): " answer
-if [[ "$answer" == [Yy] || "$answer" == [Yy][Ee][Ss] ]]; then
+if [[ "$answer" == [Yy]  "$answer" == [Yy][Ee][Ss] ]]; then
     fprintd-enroll
 else
   echo "Fair enough, skipping."
@@ -134,7 +134,107 @@ gsettings set org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER"
 gsettings set org.gnome.desktop.background picture-options 'zoom'
 echo "Applying terminal theme..."
 UUID=$(gsettings get org.gnome.Ptyxis default-profile-uuid | tr -d "'")
-dconf write "/org/gnome/Ptyxis/Profiles/$UUID/palette" "'vscode'"
+dconf write "/org/gnome/Ptyxis/Profiles/$UUID/palette" "'Linux'"
+echo "if [ "$EUID" -eq 0 ]; then
+  PS1='\[\e[1;38;2;20;20;22;48;2;225;228;232m\] \u@\h:\w \# \[\e[0m\] '
+else
+  PS1='\[\e[1;38;2;218;220;224m\]\u@\h:\[\e[0;38;2;168;172;178m\]\w\[\e[1;38;2;255;255;255m\] \$ \[\e[0m\]'
+fi" >> ~/.bashrc
+
+
+# APP MENU CLEANUP
+echo "Decluttering the app menu..."
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/btop.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/htop.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applicatiions/org.gnome.Weather.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Maps.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Characters.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.fedoraproject.MediaWriter.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Contacts.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.TextEditor.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Calendar.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.clocks.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Connections.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.DiskUtility.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.SystemMonitor.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.SimpleScan.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Software.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Logs.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.baobab.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Decibels.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Papers.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.font-viewer.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Loupe.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-mime-msi.desktop'   
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-notepad.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-oleview.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-regedit.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-uni
+
+nstaller.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-wineboot.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-cfg.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-wordpad.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-winhelp.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-winefile.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Yelp.desktop'
+sudo rm -f /usr/share/applications/wine-winecfg.desktop
+sudo rm -f /usr/share/applications/org.gnome.Papers.desktop
+
+# REBOOT
+read -r -p "Reboot now? (y/n): " answer
+if [[ "$answer" == [Yy] ]]; then
+    echo "Rebooting..."
+    sudo reboot
+else 
+    echo "No worries, enjoy your setup!"
+    curl ascii.live/rick
+fi
+
+elif [[ "$distro" == *Debian* ]]; then                ##########################      DEBIAN
+echo "Distro detected: $distro"
+
+# FINGERPRINT
+fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
+if [[ "$fingerprint" == *Bus* ]]; then
+  echo "Oh, you have a fingerprint reader!"
+  read -r -p "Do you want to use your fingerprint? (y/n): " answer
+if [[ "$answer" == [Yy]  "$answer" == [Yy][Ee][Ss] ]]; then
+    fprintd-enroll
+else
+  echo "Fair enough, skipping."
+fi
+else
+  echo "Sorry, you do not have a fingerprint reader :("
+fi
+
+# Is GNOME installed?
+if command -v gnome-shell >/dev/null 2>&1; then
+  gnomeVER=$(gnome-shell --version | awk '{print $3}')
+  echo "GNOME version: $gnomeVER"
+  echo "GNOME already installed"
+else
+  echo "GNOME not found; installing Fedora Workstation environment..."
+  sudo apt update
+  sudo apt install task-desktop task-gnome-desktop
+fi
+
+# APPEARANCE & TERMINAL
+echo "Installing JetBrains Mono fonts..."
+sudo dnf install jetbrains-mono-fonts -y
+echo "Setting wallpaper... we will eat the moon! <3"
+WALLPAPER="$(realpath moon.jpg)"
+gsettings set org.gnome.desktop.background picture-uri "file://$WALLPAPER"
+gsettings set org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER"
+gsettings set org.gnome.desktop.background picture-options 'zoom'
+echo "Applying terminal theme..."
+UUID=$(gsettings get org.gnome.Ptyxis default-profile-uuid | tr -d "'")
+dconf write "/org/gnome/Ptyxis/Profiles/$UUID/palette" "'Linux'"
+echo "if [ "$EUID" -eq 0 ]; then
+  PS1='\[\e[1;38;2;20;20;22;48;2;225;228;232m\] \u@\h:\w \# \[\e[0m\] '
+else
+  PS1='\[\e[1;38;2;218;220;224m\]\u@\h:\[\e[0;38;2;168;172;178m\]\w\[\e[1;38;2;255;255;255m\] \$ \[\e[0m\]'
+fi" >> ~/.bashrc
 
 # APP MENU CLEANUP
 echo "Decluttering the app menu..."
@@ -183,13 +283,97 @@ else
     curl ascii.live/rick
 fi
 
-elif [[ "$distro" == *Debian* ]]; then
+elif [[ "$distro" == *Arch* ]]; then                  #########################       ARCH
 echo "Distro detected: $distro"
-#next lvls for Debian install.
-echo "dont support rn"
 
-elif [[ "$distro" == *Arch* ]]; then
-echo "Distro detected: $distro"
-#next lvls for Arch install.
-echo "dont support rn"
+# FINGERPRINT
+fingerprint=$(lsusb | grep -iE 'finger|biometric|synaptics|goodix|validity|elan|authentec|egis|focal')
+if [[ "$fingerprint" == *Bus* ]]; then
+  echo "Oh, you have a fingerprint reader!"
+  read -r -p "Do you want to use your fingerprint? (y/n): " answer
+if [[ "$answer" == [Yy] || "$answer" == [Yy][Ee][Ss] ]]; then
+    fprintd-enroll
+else
+  echo "Fair enough, skipping."
+fi
+else
+  echo "Sorry, you do not have a fingerprint reader :("
+fi
+
+# Is GNOME installed?
+if command -v gnome-shell >/dev/null 2>&1; then
+  gnomeVER=$(gnome-shell --version | awk '{print $3}')
+  echo "GNOME version: $gnomeVER"
+  echo "GNOME already installed"
+else
+  echo "GNOME not found; installing Fedora Workstation environment..."
+  sudo pacman -S gnome firefox libreoffice-fresh \
+  networkmanager network-manager-applet \
+  pipewire pipewire-pulse pipewire-alsa
+  sudo systemctl enable --now gdm
+fi
+
+# APPEARANCE & TERMINAL
+echo "Installing JetBrains Mono fonts..."
+sudo pacman -S jetbrains-mono-fonts -y
+echo "Setting wallpaper... we will eat the moon! <3"
+WALLPAPER="$(realpath moon.jpg)"
+gsettings set org.gnome.desktop.background picture-uri "file://$WALLPAPER"
+gsettings set org.gnome.desktop.background picture-uri-dark "file://$WALLPAPER"
+gsettings set org.gnome.desktop.background picture-options 'zoom'
+echo "Applying terminal theme..."
+UUID=$(gsettings get org.gnome.Ptyxis default-profile-uuid | tr -d "'")
+dconf write "/org/gnome/Ptyxis/Profiles/$UUID/palette" "'Linux'"
+echo "if [ "$EUID" -eq 0 ]; then
+  PS1='\[\e[1;38;2;20;20;22;48;2;225;228;232m\] \u@\h:\w \# \[\e[0m\] '
+else
+  PS1='\[\e[1;38;2;218;220;224m\]\u@\h:\[\e[0;38;2;168;172;178m\]\w\[\e[1;38;2;255;255;255m\] \$ \[\e[0m\]'
+fi" >> ~/.bashrc
+
+# APP MENU CLEANUP
+echo "Decluttering the app menu..."
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/btop.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/htop.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applicatiions/org.gnome.Weather.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Maps.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Characters.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.fedoraproject.MediaWriter.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Contacts.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.TextEditor.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Calendar.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.clocks.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Connections.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.DiskUtility.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.SystemMonitor.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.SimpleScan.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Software.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Logs.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.baobab.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Decibels.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Papers.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.font-viewer.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Loupe.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-mime-msi.desktop'   
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-notepad.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-oleview.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-regedit.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-uninstaller.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-wineboot.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-cfg.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-wordpad.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-winhelp.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/wine-winefile.desktop'
+sudo bash -c 'echo "NoDisplay=true" >> /usr/share/applications/org.gnome.Yelp.desktop'
+sudo rm -f /usr/share/applications/wine-winecfg.desktop
+sudo rm -f /usr/share/applications/org.gnome.Papers.desktop
+
+# REBOOT
+read -r -p "Reboot now? (y/n): " answer
+if [[ "$answer" == [Yy] ]]; then
+    echo "Rebooting..."
+    sudo reboot
+else 
+    echo "No worries, enjoy your setup!"
+    curl ascii.live/rick
+fi
 fi
